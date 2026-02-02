@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gallery - Digital Art Gallery</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <header>
+      <div class="header-container">
+        <a href="index.html" class="logo">
+          <span class="logo-icon">🎨</span>
+          Digital Art Gallery
+        </a>
+        <button class="mobile-menu-btn" aria-label="Toggle menu">☰</button>
+        <nav>
+          <a href="index.html">Home</a>
+          <a href="gallery.html">Gallery</a>
+          <a href="about.html">About</a>
+          <a href="submit.html">Submit Art</a>
+          <a href="feedback.html">Feedback</a>
+          <a href="signin.html" class="btn btn-outline-light btn-sm">Sign In</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <h1 class="section-title">Art Gallery</h1>
+      <p style="margin-bottom: 2rem; color: var(--text-muted)">
+        Browse our collection of stunning digital artwork.
+      </p>
+
+      <div class="filter-tabs" id="filterTabs">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="abstract">Abstract</button>
+        <button class="filter-btn" data-filter="landscape">Landscape</button>
+        <button class="filter-btn" data-filter="portrait">Portrait</button>
+        <button class="filter-btn" data-filter="fantasy">Fantasy</button>
+        <button class="filter-btn" data-filter="scifi">Sci-Fi</button>
+      </div>
+
+      <div class="gallery-grid" id="galleryGrid">
+        <article class="card" data-category="abstract">
+          <img
+            src="https://picsum.photos/400/300?random=10"
+            alt="Abstract art"
+            class="card-img"
+            loading="lazy"
+          />
+          <div class="card-body">
+            <h3 class="card-title">Chromatic Flow</h3>
+            <p class="card-text">An exploration of color and movement.</p>
+            <p class="card-text"><strong>Artist:</strong> Sarah Chen</p>
+          </div>
+        </article>
+
+        <article class="card" data-category="landscape">
+          <img
+            src="https://picsum.photos/400/300?random=11"
+            alt="Landscape art"
+            class="card-img"
+            loading="lazy"
+          />
+          <div class="card-body">
+            <h3 class="card-title">Mountain Serenity</h3>
+            <p class="card-text">Peaceful mountain vista at dawn.</p>
+            <p class="card-text"><strong>Artist:</strong> Marcus Rivera</p>
+          </div>
+        </article>
+
+        <article class="card" data-category="portrait">
+          <img
+            src="https://picsum.photos/400/300?random=12"
+            alt="Portrait art"
+            class="card-img"
+            loading="lazy"
+          />
+          <div class="card-body">
+            <h3 class="card-title">Inner Light</h3>
+            <p class="card-text">A portrait capturing inner beauty.</p>
+            <p class="card-text"><strong>Artist:</strong> Emma Watson</p>
+          </div>
+        </article>
+
+        <article class="card" data-category="fantasy">
+          <img
+            src="https://picsum.photos/400/300?random=13"
+            alt="Fantasy art"
+            class="card-img"
+            loading="lazy"
+          />
+          <div class="card-body">
+            <h3 class="card-title">Enchanted Forest</h3>
+            <p class="card-text">A magical woodland realm.</p>
+            <p class="card-text"><strong>Artist:</strong> Jordan Lee</p>
+          </div>
+        </article>
+
+        <article class="card" data-category="scifi">
+          <img
+            src="https://picsum.photos/400/300?random=14"
+            alt="Sci-fi art"
+            class="card-img"
+            loading="lazy"
+          />
+          <div class="card-body">
+            <h3 class="card-title">Space Station Alpha</h3>
+            <p class="card-text">A futuristic orbital station.</p>
+            <p class="card-text"><strong>Artist:</strong> Alex Kim</p>
+          </div>
+        </article>
+
+        <article class="card" data-category="abstract">
+          <img
+            src="https://picsum.photos/400/300?random=15"
+            alt="Abstract art"
+            class="card-img"
+            loading="lazy"
+          />
+          <div class="card-body">
+            <h3 class="card-title">Neural Networks</h3>
+            <p class="card-text">Digital synapses in visual form.</p>
+            <p class="card-text"><strong>Artist:</strong> Luna Park</p>
+          </div>
+        </article>
+
+        <article class="card" data-category="landscape">
+          <img
+            src="https://picsum.photos/400/300?random=16"
+            alt="Landscape art"
+            class="card-img"
+            loading="lazy"
+          />
+          <div class="card-body">
+            <h3 class="card-title">Ocean Dreams</h3>
+            <p class="card-text">Waves meeting the horizon.</p>
+            <p class="card-text"><strong>Artist:</strong> Sarah Chen</p>
+          </div>
+        </article>
+
+        <article class="card" data-category="portrait">
+          <img
+            src="https://picsum.photos/400/300?random=17"
+            alt="Portrait art"
+            class="card-img"
+            loading="lazy"
+          />
+          <div class="card-body">
+            <h3 class="card-title">Cyber Punk</h3>
+            <p class="card-text">A neo-noir character study.</p>
+            <p class="card-text"><strong>Artist:</strong> Marcus Rivera</p>
+          </div>
+        </article>
+
+        <article class="card" data-category="scifi">
+          <img
+            src="https://picsum.photos/400/300?random=18"
+            alt="Sci-fi art"
+            class="card-img"
+            loading="lazy"
+          />
+          <div class="card-body">
+            <h3 class="card-title">Robot Dreams</h3>
+            <p class="card-text">AI consciousness visualized.</p>
+            <p class="card-text"><strong>Artist:</strong> Jordan Lee</p>
+          </div>
+        </article>
+
+        <article class="card" data-category="fantasy">
+          <img
+            src="https://picsum.photos/400/300?random=19"
+            alt="Fantasy art"
+            class="card-img"
+            loading="lazy"
+          />
+          <div class="card-body">
+            <h3 class="card-title">Phoenix Rising</h3>
+            <p class="card-text">Rebirth in flames of glory.</p>
+            <p class="card-text"><strong>Artist:</strong> Emma Watson</p>
+          </div>
+        </article>
+      </div>
+    </main>
+
+    <footer>
+      <div class="footer-container">
+        <div class="footer-section">
+          <h3>Digital Art Gallery</h3>
+          <p>Showcasing digital artwork since 2020.</p>
+        </div>
+        <div class="footer-section">
+          <h3>Quick Links</h3>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="feedback.html">Contact</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 Digital Art Gallery. All rights reserved.</p>
+      </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const container = document.getElementById("galleryGrid");
+        const filterBtns = document.querySelectorAll(".filter-btn");
+        new GalleryFilter(container, filterBtns);
+      });
+    </script>
+  </body>
+</html>

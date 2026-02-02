@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Feedback - Digital Art Gallery</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <header>
+      <div class="header-container">
+        <a href="index.html" class="logo">
+          <span class="logo-icon">🎨</span>
+          Digital Art Gallery
+        </a>
+        <button class="mobile-menu-btn" aria-label="Toggle menu">☰</button>
+        <nav>
+          <a href="index.html">Home</a>
+          <a href="gallery.html">Gallery</a>
+          <a href="about.html">About</a>
+          <a href="submit.html">Submit Art</a>
+          <a href="feedback.html">Feedback</a>
+          <a href="signin.html" class="btn btn-outline-light btn-sm">Sign In</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <div class="form-container" style="max-width: 600px">
+        <h1 class="section-title">Share Your Feedback</h1>
+        <p style="color: var(--text-muted); margin-bottom: 2rem">
+          We value your opinion! Help us improve by sharing your thoughts and
+          suggestions.
+        </p>
+
+        <form id="feedbackForm">
+          <div class="form-group">
+            <label for="name" class="form-label">Your Name</label>
+            <input
+              type="text"
+              id="name"
+              name="name"
+              class="form-control"
+              placeholder="John Doe"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="email" class="form-label">Email Address</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              class="form-control"
+              placeholder="you@example.com"
+            />
+            <span class="form-text"
+              >Optional - only if you'd like us to respond</span
+            >
+          </div>
+
+          <div class="form-group">
+            <label class="form-label"
+              >How would you rate your experience?</label
+            >
+            <div id="starRating"></div>
+            <input type="hidden" name="rating" id="ratingValue" value="0" />
+          </div>
+
+          <div class="form-group">
+            <label for="feedbackType" class="form-label">Feedback Type</label>
+            <select id="feedbackType" name="feedbackType" class="form-control">
+              <option value="general">General Feedback</option>
+              <option value="suggestion">Suggestion</option>
+              <option value="bug">Bug Report</option>
+              <option value="compliment">Compliment</option>
+              <option value="complaint">Complaint</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="subject" class="form-label">Subject *</label>
+            <input
+              type="text"
+              id="subject"
+              name="subject"
+              class="form-control"
+              placeholder="Brief summary of your feedback"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="message" class="form-label">Your Message *</label>
+            <textarea
+              id="message"
+              name="message"
+              class="form-control"
+              rows="5"
+              placeholder="Please share your detailed feedback here..."
+              required
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label
+              style="
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                cursor: pointer;
+              "
+            >
+              <input type="checkbox" name="subscribe" />
+              <span>Subscribe to our newsletter for updates</span>
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%">
+            Submit Feedback
+          </button>
+        </form>
+
+        <div
+          style="
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-color);
+          "
+        >
+          <h3 style="margin-bottom: 1rem">Other Ways to Reach Us</h3>
+          <p style="margin-bottom: 0.5rem">
+            📧 Email: feedback@digitalartgallery.com
+          </p>
+          <p style="margin-bottom: 0.5rem">🐦 Twitter: @DigitalArtGallery</p>
+          <p>💬 Discord: Join our community server</p>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="footer-bottom">
+        <p>&copy; 2026 Digital Art Gallery. All rights reserved.</p>
+      </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const form = document.getElementById("feedbackForm");
+        const ratingContainer = document.getElementById("starRating");
+        const ratingInput = document.getElementById("ratingValue");
+
+        // Initialize star rating
+        const starRating = new StarRating(ratingContainer, {
+          value: 0,
+          max: 5,
+          onChange: (value) => {
+            ratingInput.value = value;
+          },
+        });
+
+        // Form validation
+        new FormValidator(form, {
+          subject: [ValidationRules.required("Subject is required")],
+          message: [
+            ValidationRules.required("Message is required"),
+            ValidationRules.minLength(
+              20,
+              "Please provide at least 20 characters"
+            ),
+          ],
+        });
+
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          Toast.success(
+            "Thank you for your feedback! We appreciate your time."
+          );
+          setTimeout(() => {
+            form.reset();
+            starRating.setValue(0);
+          }, 2000);
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign In - Digital Art Gallery</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <header>
+      <div class="header-container">
+        <a href="index.html" class="logo">
+          <span class="logo-icon">🎨</span>
+          Digital Art Gallery
+        </a>
+      </div>
+    </header>
+
+    <main class="auth-page">
+      <div class="auth-card">
+        <div class="auth-header">
+          <h2>Welcome Back</h2>
+          <p style="color: var(--text-muted)">Sign in to your account</p>
+        </div>
+
+        <form id="signinForm">
+          <div class="form-group">
+            <label for="email" class="form-label">Email Address</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              class="form-control"
+              placeholder="you@example.com"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="password" class="form-label">Password</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              class="form-control"
+              placeholder="Enter your password"
+              required
+            />
+          </div>
+
+          <div
+            class="form-group"
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+            "
+          >
+            <label
+              style="
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                cursor: pointer;
+              "
+            >
+              <input type="checkbox" name="remember" /> Remember me
+            </label>
+            <a
+              href="#"
+              style="color: var(--primary-color); text-decoration: none"
+              >Forgot password?</a
+            >
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%">
+            Sign In
+          </button>
+        </form>
+
+        <div class="auth-divider">
+          <span>or continue with</span>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem">
+          <button class="btn btn-secondary">🔵 Google</button>
+          <button class="btn btn-secondary">⚫ GitHub</button>
+        </div>
+
+        <p style="text-align: center; margin-top: 1.5rem">
+          Don't have an account?
+          <a
+            href="signup.html"
+            style="
+              color: var(--primary-color);
+              text-decoration: none;
+              font-weight: 600;
+            "
+            >Sign Up</a
+          >
+        </p>
+      </div>
+    </main>
+
+    <footer>
+      <div class="footer-bottom">
+        <p>&copy; 2026 Digital Art Gallery. All rights reserved.</p>
+      </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const form = document.getElementById("signinForm");
+
+        new FormValidator(form, {
+          email: [
+            ValidationRules.required("Email is required"),
+            ValidationRules.email("Please enter a valid email"),
+          ],
+          password: [
+            ValidationRules.required("Password is required"),
+            ValidationRules.minLength(
+              6,
+              "Password must be at least 6 characters"
+            ),
+          ],
+        });
+
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const email = form.querySelector('[name="email"]').value;
+          Auth.login(email);
+          Toast.success("Signed in successfully!");
+          setTimeout(() => {
+            window.location.href = "index.html";
+          }, 1000);
+        });
+      });
+    </script>
+  </body>
+</html>

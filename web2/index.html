@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    <div
+      onclick="moveDiv()"
+      id="box"
+      style="
+        height: 100px;
+        width: 100px;
+        background-color: black;
+        border-radius: 12px;
+        cursor: pointer;
+        position: absolute;
+        top: 0;
+        left: 0;
+      "
+    ></div>
+    <h1>0</h1>
+  </body>
+  <script>
+    const box = document.getElementById("box");
+
+    function moveDiv() {
+      const h1 = document.querySelector("h1");
+      let currentNumber = parseInt(h1.textContent);
+      h1.textContent = currentNumber + 1;
+
+      const maxX = window.innerWidth;
+      const maxY = window.innerHeight;
+
+      const randomX = Math.floor(Math.random() * maxX);
+      const randomY = Math.floor(Math.random() * maxY);
+
+      box.style.transform = `translate(${randomX}px, ${randomY}px)`;
+    }
+  </script>
+</html>

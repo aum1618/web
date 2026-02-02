@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Submit Artwork - Digital Art Gallery</title>
+    <link rel="stylesheet" href="css/styles.css" />
+    <style>
+      .file-upload {
+        border: 2px dashed var(--border-color);
+        border-radius: var(--radius);
+        padding: 2rem;
+        text-align: center;
+        cursor: pointer;
+        transition: var(--transition);
+      }
+      .file-upload:hover {
+        border-color: var(--primary-color);
+        background: rgba(108, 92, 231, 0.05);
+      }
+      .file-upload.dragover {
+        border-color: var(--primary-color);
+        background: rgba(108, 92, 231, 0.1);
+      }
+      .file-upload input {
+        display: none;
+      }
+      .preview-img {
+        max-width: 100%;
+        max-height: 200px;
+        margin-top: 1rem;
+        border-radius: var(--radius);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="header-container">
+        <a href="index.html" class="logo">
+          <span class="logo-icon">🎨</span>
+          Digital Art Gallery
+        </a>
+        <button class="mobile-menu-btn" aria-label="Toggle menu">☰</button>
+        <nav>
+          <a href="index.html">Home</a>
+          <a href="gallery.html">Gallery</a>
+          <a href="about.html">About</a>
+          <a href="submit.html">Submit Art</a>
+          <a href="feedback.html">Feedback</a>
+          <a href="signin.html" class="btn btn-outline-light btn-sm">Sign In</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <div class="form-container" style="max-width: 600px">
+        <h1 class="section-title">Submit Your Artwork</h1>
+        <p style="color: var(--text-muted); margin-bottom: 2rem">
+          Share your digital art with our community. Fill out the form below to
+          submit your work for review.
+        </p>
+
+        <form id="submitForm">
+          <div class="form-group">
+            <label for="artistName" class="form-label">Artist Name *</label>
+            <input
+              type="text"
+              id="artistName"
+              name="artistName"
+              class="form-control"
+              placeholder="Your name or pseudonym"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="email" class="form-label">Email Address *</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              class="form-control"
+              placeholder="you@example.com"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="title" class="form-label">Artwork Title *</label>
+            <input
+              type="text"
+              id="title"
+              name="title"
+              class="form-control"
+              placeholder="Name of your artwork"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="category" class="form-label">Category *</label>
+            <select id="category" name="category" class="form-control" required>
+              <option value="">Select a category</option>
+              <option value="abstract">Abstract</option>
+              <option value="landscape">Landscape</option>
+              <option value="portrait">Portrait</option>
+              <option value="fantasy">Fantasy</option>
+              <option value="scifi">Sci-Fi</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="description" class="form-label">Description</label>
+            <textarea
+              id="description"
+              name="description"
+              class="form-control"
+              rows="4"
+              placeholder="Tell us about your artwork, inspiration, techniques used..."
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Upload Artwork *</label>
+            <div class="file-upload" id="fileUpload">
+              <input
+                type="file"
+                id="artwork"
+                name="artwork"
+                accept="image/*"
+                required
+              />
+              <div id="uploadText">
+                <p style="font-size: 2rem; margin-bottom: 0.5rem">📁</p>
+                <p><strong>Click to upload</strong> or drag and drop</p>
+                <p style="font-size: 0.85rem; color: var(--text-muted)">
+                  PNG, JPG, GIF up to 10MB
+                </p>
+              </div>
+              <img id="preview" class="preview-img" style="display: none" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label
+              style="
+                display: flex;
+                align-items: flex-start;
+                gap: 0.5rem;
+                cursor: pointer;
+              "
+            >
+              <input
+                type="checkbox"
+                name="rights"
+                required
+                style="margin-top: 4px"
+              />
+              <span
+                >I confirm that I own the rights to this artwork and agree to
+                the
+                <a href="#" style="color: var(--primary-color)"
+                  >submission guidelines</a
+                ></span
+              >
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%">
+            Submit Artwork
+          </button>
+        </form>
+      </div>
+    </main>
+
+    <footer>
+      <div class="footer-bottom">
+        <p>&copy; 2026 Digital Art Gallery. All rights reserved.</p>
+      </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const form = document.getElementById("submitForm");
+        const fileUpload = document.getElementById("fileUpload");
+        const fileInput = document.getElementById("artwork");
+        const preview = document.getElementById("preview");
+        const uploadText = document.getElementById("uploadText");
+
+        // Form validation
+        new FormValidator(form, {
+          artistName: [ValidationRules.required("Artist name is required")],
+          email: [ValidationRules.required(), ValidationRules.email()],
+          title: [ValidationRules.required("Artwork title is required")],
+          category: [ValidationRules.required("Please select a category")],
+        });
+
+        // File upload handling
+        fileUpload.addEventListener("click", () => fileInput.click());
+
+        fileUpload.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          fileUpload.classList.add("dragover");
+        });
+
+        fileUpload.addEventListener("dragleave", () => {
+          fileUpload.classList.remove("dragover");
+        });
+
+        fileUpload.addEventListener("drop", (e) => {
+          e.preventDefault();
+          fileUpload.classList.remove("dragover");
+          if (e.dataTransfer.files.length) {
+            fileInput.files = e.dataTransfer.files;
+            showPreview(e.dataTransfer.files[0]);
+          }
+        });
+
+        fileInput.addEventListener("change", (e) => {
+          if (e.target.files.length) {
+            showPreview(e.target.files[0]);
+          }
+        });
+
+        function showPreview(file) {
+          if (file && file.type.startsWith("image/")) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+              preview.src = e.target.result;
+              preview.style.display = "block";
+              uploadText.style.display = "none";
+            };
+            reader.readAsDataURL(file);
+          }
+        }
+
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          Toast.success(
+            "Artwork submitted successfully! We will review it shortly."
+          );
+          setTimeout(() => {
+            form.reset();
+            preview.style.display = "none";
+            uploadText.style.display = "block";
+          }, 2000);
+        });
+      });
+    </script>
+  </body>
+</html>
