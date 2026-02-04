@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Feedback - Digital Art Gallery</title>
+    <style>
+      @media (max-width: 768px) {
+        body {
+          background-color: blue !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Digital Art Gallery</h1>
+      <nav>
+        <a href="index.html">Home</a> | <a href="about.html">About</a> |
+        <a href="form.html">Form</a> | <a href="feedback.html">Feedback</a> |
+        <button onclick="window.location.href='signin.html'">Sign Out</button>
+      </nav>
+    </header>
+    <main>
+      <h2>Give Us Feedback</h2>
+      <form onsubmit="alert('Thank you for your feedback!'); return false;">
+        <p>
+          <label for="name">Your Name:</label><br />
+          <input type="text" id="name" name="name" />
+        </p>
+        <p>
+          <label for="email">Email:</label><br />
+          <input type="email" id="email" name="email" />
+        </p>
+        <p>
+          <label for="rating">Rating:</label><br />
+          <select id="rating" name="rating">
+            <option value="5">5 - Excellent</option>
+            <option value="4">4 - Good</option>
+            <option value="3">3 - Average</option>
+            <option value="2">2 - Poor</option>
+            <option value="1">1 - Very Poor</option>
+          </select>
+        </p>
+        <p>
+          <label for="comments">Comments:</label><br />
+          <textarea id="comments" name="comments" rows="5" cols="40"></textarea>
+        </p>
+        <p>
+          <button type="submit">Submit Feedback</button>
+        </p>
+      </form>
+    </main>
+    <footer>
+      <p>&copy; 2026 Digital Art Gallery</p>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign In - Digital Art Gallery</title>
+    <style>
+      @media (max-width: 768px) {
+        body {
+          background-color: blue !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Digital Art Gallery</h1>
+    </header>
+    <main>
+      <h2>Sign In</h2>
+      <div>
+        <p>
+          <label for="email">Email:</label><br />
+          <input type="email" id="email" name="email" required />
+        </p>
+        <p>
+          <label for="password">Password:</label><br />
+          <input type="password" id="password" name="password" required />
+        </p>
+        <p>
+          <button onclick="window.location.href='index.html'">Sign In</button>
+        </p>
+      </div>
+      <p>
+        Don't have an account?
+        <button onclick="window.location.href='signup.html'">Sign Up</button>
+      </p>
+    </main>
+    <footer>
+      <p>&copy; 2026 Digital Art Gallery</p>
+    </footer>
+  </body>
+</html>

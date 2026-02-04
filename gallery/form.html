@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Submit Art - Digital Art Gallery</title>
+    <style>
+      @media (max-width: 768px) {
+        body {
+          background-color: blue !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Digital Art Gallery</h1>
+      <nav>
+        <a href="index.html">Home</a> | <a href="about.html">About</a> |
+        <a href="form.html">Form</a> | <a href="feedback.html">Feedback</a> |
+        <button onclick="window.location.href='signin.html'">Sign Out</button>
+      </nav>
+    </header>
+    <main>
+      <h2>Submit Your Artwork</h2>
+      <form onsubmit="alert('Form submitted!'); return false;">
+        <p>
+          <label for="name">Artist Name:</label><br />
+          <input type="text" id="name" name="name" required />
+        </p>
+        <p>
+          <label for="email">Email:</label><br />
+          <input type="email" id="email" name="email" required />
+        </p>
+        <p>
+          <label for="title">Artwork Title:</label><br />
+          <input type="text" id="title" name="title" required />
+        </p>
+        <p>
+          <label for="description">Description:</label><br />
+          <textarea
+            id="description"
+            name="description"
+            rows="4"
+            cols="40"
+          ></textarea>
+        </p>
+        <p>
+          <label for="file">Upload Image:</label><br />
+          <input type="file" id="file" name="file" accept="image/*" />
+        </p>
+        <p>
+          <button type="submit">Submit</button>
+        </p>
+      </form>
+    </main>
+    <footer>
+      <p>&copy; 2026 Digital Art Gallery</p>
+    </footer>
+  </body>
+</html>

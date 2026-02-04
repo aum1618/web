@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign Up - Digital Art Gallery</title>
+    <style>
+      @media (max-width: 768px) {
+        body {
+          background-color: blue;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Digital Art Gallery</h1>
+    </header>
+    <main>
+      <h2>Sign Up</h2>
+      <form onsubmit="window.location.href='signin.html'; return false;">
+        <p>
+          <label for="name">Full Name:</label><br />
+          <input type="text" id="name" name="name" required />
+        </p>
+        <p>
+          <label for="email">Email:</label><br />
+          <input type="email" id="email" name="email" required />
+        </p>
+        <p>
+          <label for="password">Password:</label><br />
+          <input type="password" id="password" name="password" required />
+        </p>
+        <p>
+          <label for="confirm">Confirm Password:</label><br />
+          <input type="password" id="confirm" name="confirm" required />
+        </p>
+        <p>
+          <button type="submit">Sign Up</button>
+        </p>
+      </form>
+      <p>
+        Already have an account?
+        <button onclick="window.location.href='signin.html'">Sign In</button>
+      </p>
+    </main>
+    <footer>
+      <p>&copy; 2026 Digital Art Gallery</p>
+    </footer>
+  </body>
+</html>
