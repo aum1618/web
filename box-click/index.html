@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    <div
+      onclick="counter()"
+      id="box"
+      style="
+        height: 100px;
+        width: 100px;
+        background-color: black;
+        border-radius: 12px;
+        position: absolute;
+        top: 0;
+        left: 0;
+      "
+    ></div>
+    <h1>0</h1>
+    <div class="controls">
+      <button onclick="decreaseSpeed()">- Slower</button>
+      <button onclick="increaseSpeed()">+ Faster</button>
+    </div>
+  </body>
+  <script>
+    const box = document.getElementById("box");
+    const speedDisplay = document.getElementById("speedDisplay");
+    const boxSize = 100;
+    let interval = 1000;
+    let timerId = null;
+
+    function counter() {
+      const h1 = document.querySelector("h1");
+      let currentNumber = parseInt(h1.textContent);
+      h1.textContent = currentNumber + 1;
+    }
+
+    function moveDiv() {
+      const maxX = window.innerWidth - boxSize;
+      const maxY = window.innerHeight - boxSize;
+
+      const randomX = Math.floor(Math.random() * maxX);
+      const randomY = Math.floor(Math.random() * maxY);
+
+      box.style.transform = `translate(${randomX}px, ${randomY}px)`;
+    }
+
+    function startMoving() {
+      if (timerId) clearInterval(timerId);
+      timerId = setInterval(moveDiv, interval);
+    }
+
+    function increaseSpeed() {
+      if (interval > 100) {
+        interval -= 100;
+        startMoving();
+      }
+    }
+
+    function decreaseSpeed() {
+      interval += 100;
+      startMoving();
+    }
+    startMoving();
+  </script>
+</html>

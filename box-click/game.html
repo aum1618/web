@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Catch The Box!</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(
+          135deg,
+          #1a1a2e 0%,
+          #16213e 50%,
+          #0f3460 100%
+        );
+        min-height: 100vh;
+        overflow: hidden;
+        user-select: none;
+      }
+
+      .game-container {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+      }
+
+      #target {
+        position: absolute;
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(145deg, #e94560, #ff6b6b);
+        border-radius: 16px;
+        cursor: pointer;
+        box-shadow: 0 8px 32px rgba(233, 69, 96, 0.4),
+          inset 0 2px 4px rgba(255, 255, 255, 0.3);
+        transition: transform 0.08s ease-out, box-shadow 0.08s ease-out;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+      }
+
+      #target:hover {
+        transform: scale(1.05);
+        box-shadow: 0 12px 40px rgba(233, 69, 96, 0.6),
+          inset 0 2px 4px rgba(255, 255, 255, 0.3);
+      }
+
+      #target:active {
+        transform: scale(0.95);
+      }
+
+      .hud {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 30px;
+        z-index: 100;
+      }
+
+      .stat-box {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 16px;
+        padding: 15px 25px;
+        text-align: center;
+        min-width: 120px;
+      }
+
+      .stat-label {
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 5px;
+      }
+
+      .stat-value {
+        color: white;
+        font-size: 2rem;
+        font-weight: bold;
+      }
+
+      #score-value {
+        color: #4ade80;
+      }
+
+      #timer-value {
+        color: #fbbf24;
+      }
+
+      #combo-value {
+        color: #f472b6;
+      }
+
+      .controls {
+        position: fixed;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 15px;
+        z-index: 100;
+      }
+
+      .btn {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 12px;
+        padding: 12px 24px;
+        color: white;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .btn:hover {
+        background: rgba(255, 255, 255, 0.2);
+        transform: translateY(-2px);
+      }
+
+      .btn:active {
+        transform: translateY(0);
+      }
+
+      .btn-primary {
+        background: linear-gradient(145deg, #e94560, #ff6b6b);
+        border: none;
+      }
+
+      .btn-primary:hover {
+        background: linear-gradient(145deg, #ff6b6b, #e94560);
+      }
+
+      .difficulty-indicator {
+        position: fixed;
+        top: 100px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 0.9rem;
+        z-index: 100;
+      }
+
+      .overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        backdrop-filter: blur(10px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 200;
+      }
+
+      .modal {
+        background: linear-gradient(145deg, #1a1a2e, #16213e);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 24px;
+        padding: 40px;
+        text-align: center;
+        max-width: 400px;
+      }
+
+      .modal h2 {
+        color: white;
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+      }
+
+      .modal .subtitle {
+        color: rgba(255, 255, 255, 0.6);
+        margin-bottom: 30px;
+      }
+
+      .final-score {
+        font-size: 4rem;
+        font-weight: bold;
+        color: #4ade80;
+        margin-bottom: 10px;
+      }
+
+      .final-stats {
+        color: rgba(255, 255, 255, 0.7);
+        margin-bottom: 30px;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .particle {
+        position: absolute;
+        pointer-events: none;
+        border-radius: 50%;
+        animation: particle-fade 0.6s ease-out forwards;
+      }
+
+      @keyframes particle-fade {
+        0% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: scale(0) translateY(-50px);
+        }
+      }
+
+      .score-popup {
+        position: absolute;
+        pointer-events: none;
+        color: #4ade80;
+        font-size: 1.5rem;
+        font-weight: bold;
+        animation: score-float 0.8s ease-out forwards;
+        text-shadow: 0 2px 10px rgba(74, 222, 128, 0.5);
+      }
+
+      @keyframes score-float {
+        0% {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(-60px) scale(1.2);
+        }
+      }
+
+      .shrinking {
+        animation: shrink 0.3s ease-in-out;
+      }
+
+      @keyframes shrink {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(0.8);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="game-container" id="gameContainer">
+      <div class="hud">
+        <div class="stat-box">
+          <div class="stat-label">Score</div>
+          <div class="stat-value" id="score-value">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Time</div>
+          <div class="stat-value" id="timer-value">30</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Combo</div>
+          <div class="stat-value" id="combo-value">x1</div>
+        </div>
+      </div>
+
+      <div class="difficulty-indicator" id="difficulty">
+        Level 1 • Speed: Normal
+      </div>
+
+      <div id="target" onclick="catchTarget(event)">🎯</div>
+
+      <div class="controls">
+        <button class="btn" onclick="decreaseSpeed()">🐢 Slower</button>
+        <button class="btn btn-primary" onclick="resetGame()">
+          🔄 Restart
+        </button>
+        <button class="btn" onclick="increaseSpeed()">🐇 Faster</button>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="startOverlay">
+      <div class="modal">
+        <h2>🎯 Catch The Box!</h2>
+        <p class="subtitle">Click the target as many times as you can!</p>
+        <button
+          class="btn btn-primary"
+          onclick="startGame()"
+          style="font-size: 1.2rem; padding: 15px 40px"
+        >
+          ▶️ Start Game
+        </button>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="endOverlay">
+      <div class="modal">
+        <h2>⏱️ Time's Up!</h2>
+        <p class="subtitle">Great effort!</p>
+        <div class="final-score" id="finalScore">0</div>
+        <div class="final-stats" id="finalStats">
+          Clicks: 0 • Max Combo: x1 • Accuracy: 0%
+        </div>
+        <button
+          class="btn btn-primary"
+          onclick="startGame()"
+          style="font-size: 1.2rem; padding: 15px 40px"
+        >
+          🔄 Play Again
+        </button>
+      </div>
+    </div>
+
+    <script>
+      // Game state
+      const state = {
+        score: 0,
+        combo: 1,
+        maxCombo: 1,
+        clicks: 0,
+        hits: 0,
+        timeLeft: 30,
+        interval: 1200,
+        level: 1,
+        isRunning: false,
+        moveTimer: null,
+        gameTimer: null,
+        comboTimer: null,
+        lastClickTime: 0,
+      };
+
+      // DOM elements
+      const target = document.getElementById("target");
+      const scoreDisplay = document.getElementById("score-value");
+      const timerDisplay = document.getElementById("timer-value");
+      const comboDisplay = document.getElementById("combo-value");
+      const difficultyDisplay = document.getElementById("difficulty");
+      const gameContainer = document.getElementById("gameContainer");
+      const startOverlay = document.getElementById("startOverlay");
+      const endOverlay = document.getElementById("endOverlay");
+      const finalScore = document.getElementById("finalScore");
+      const finalStats = document.getElementById("finalStats");
+
+      // Emojis for the target
+      const targetEmojis = ["🎯", "⭐", "💎", "🔥", "💫", "✨", "🌟", "💥"];
+
+      // Initialize
+      startOverlay.classList.remove("hidden");
+
+      function startGame() {
+        // Reset state
+        state.score = 0;
+        state.combo = 1;
+        state.maxCombo = 1;
+        state.clicks = 0;
+        state.hits = 0;
+        state.timeLeft = 30;
+        state.interval = 1200;
+        state.level = 1;
+        state.isRunning = true;
+
+        // Update displays
+        updateDisplays();
+
+        // Hide overlays
+        startOverlay.classList.add("hidden");
+        endOverlay.classList.add("hidden");
+
+        // Start timers
+        startMoving();
+        startGameTimer();
+
+        // Initial move
+        moveTarget();
+      }
+
+      function endGame() {
+        state.isRunning = false;
+        clearInterval(state.moveTimer);
+        clearInterval(state.gameTimer);
+        clearTimeout(state.comboTimer);
+
+        // Calculate accuracy
+        const accuracy =
+          state.clicks > 0 ? Math.round((state.hits / state.clicks) * 100) : 0;
+
+        // Show end screen
+        finalScore.textContent = state.score;
+        finalStats.textContent = `Clicks: ${state.hits} • Max Combo: x${state.maxCombo} • Level: ${state.level}`;
+        endOverlay.classList.remove("hidden");
+      }
+
+      function resetGame() {
+        clearInterval(state.moveTimer);
+        clearInterval(state.gameTimer);
+        clearTimeout(state.comboTimer);
+        startGame();
+      }
+
+      function catchTarget(event) {
+        if (!state.isRunning) return;
+
+        state.hits++;
+
+        // Calculate points based on combo
+        const points = 10 * state.combo;
+        state.score += points;
+
+        // Update combo
+        const now = Date.now();
+        if (now - state.lastClickTime < 2000) {
+          state.combo++;
+          if (state.combo > state.maxCombo) {
+            state.maxCombo = state.combo;
+          }
+        }
+        state.lastClickTime = now;
+
+        // Reset combo timer
+        clearTimeout(state.comboTimer);
+        state.comboTimer = setTimeout(() => {
+          state.combo = 1;
+          comboDisplay.textContent = `x${state.combo}`;
+        }, 2000);
+
+        // Create effects
+        createParticles(event.clientX, event.clientY);
+        showScorePopup(event.clientX, event.clientY, points);
+
+        // Animate target
+        target.classList.add("shrinking");
+        setTimeout(() => target.classList.remove("shrinking"), 300);
+
+        // Change emoji randomly
+        target.textContent =
+          targetEmojis[Math.floor(Math.random() * targetEmojis.length)];
+
+        // Update displays
+        updateDisplays();
+
+        // Increase difficulty every 5 catches
+        if (state.hits % 5 === 0 && state.interval > 300) {
+          state.interval -= 100;
+          state.level++;
+          startMoving();
+          updateDifficultyDisplay();
+        }
+
+        // Move immediately after catch
+        moveTarget();
+      }
+
+      function moveTarget() {
+        const targetSize = 80;
+        const padding = 150; // Keep away from edges and HUD
+        const maxX = window.innerWidth - targetSize - padding;
+        const maxY = window.innerHeight - targetSize - padding;
+
+        const randomX = Math.floor(Math.random() * maxX) + padding / 2;
+        const randomY = Math.floor(Math.random() * (maxY - 100)) + 140; // Avoid HUD
+
+        target.style.left = randomX + "px";
+        target.style.top = randomY + "px";
+      }
+
+      function startMoving() {
+        if (state.moveTimer) clearInterval(state.moveTimer);
+        state.moveTimer = setInterval(moveTarget, state.interval);
+      }
+
+      function startGameTimer() {
+        if (state.gameTimer) clearInterval(state.gameTimer);
+        state.gameTimer = setInterval(() => {
+          state.timeLeft--;
+          timerDisplay.textContent = state.timeLeft;
+
+          if (state.timeLeft <= 10) {
+            timerDisplay.style.color = "#ef4444";
+          }
+
+          if (state.timeLeft <= 0) {
+            endGame();
+          }
+        }, 1000);
+      }
+
+      function increaseSpeed() {
+        if (state.interval > 200) {
+          state.interval -= 100;
+          state.level++;
+          startMoving();
+          updateDifficultyDisplay();
+        }
+      }
+
+      function decreaseSpeed() {
+        if (state.interval < 2000) {
+          state.interval += 100;
+          if (state.level > 1) state.level--;
+          startMoving();
+          updateDifficultyDisplay();
+        }
+      }
+
+      function updateDisplays() {
+        scoreDisplay.textContent = state.score;
+        comboDisplay.textContent = `x${state.combo}`;
+        timerDisplay.textContent = state.timeLeft;
+      }
+
+      function updateDifficultyDisplay() {
+        let speedText = "Normal";
+        if (state.interval <= 300) speedText = "Insane!";
+        else if (state.interval <= 500) speedText = "Very Fast";
+        else if (state.interval <= 800) speedText = "Fast";
+        else if (state.interval >= 1500) speedText = "Slow";
+
+        difficultyDisplay.textContent = `Level ${state.level} • Speed: ${speedText}`;
+      }
+
+      function createParticles(x, y) {
+        const colors = ["#e94560", "#ff6b6b", "#fbbf24", "#4ade80", "#f472b6"];
+
+        for (let i = 0; i < 8; i++) {
+          const particle = document.createElement("div");
+          particle.className = "particle";
+          particle.style.left = x + "px";
+          particle.style.top = y + "px";
+          particle.style.width = Math.random() * 10 + 5 + "px";
+          particle.style.height = particle.style.width;
+          particle.style.background =
+            colors[Math.floor(Math.random() * colors.length)];
+
+          const angle = (Math.PI * 2 * i) / 8;
+          const velocity = Math.random() * 50 + 30;
+          particle.style.transform = `translate(${
+            Math.cos(angle) * velocity
+          }px, ${Math.sin(angle) * velocity}px)`;
+
+          gameContainer.appendChild(particle);
+
+          setTimeout(() => particle.remove(), 600);
+        }
+      }
+
+      function showScorePopup(x, y, points) {
+        const popup = document.createElement("div");
+        popup.className = "score-popup";
+        popup.textContent = `+${points}`;
+        popup.style.left = x + "px";
+        popup.style.top = y - 20 + "px";
+
+        if (state.combo > 1) {
+          popup.style.color = "#f472b6";
+          popup.textContent += ` (x${state.combo})`;
+        }
+
+        gameContainer.appendChild(popup);
+
+        setTimeout(() => popup.remove(), 800);
+      }
+
+      // Track missed clicks
+      gameContainer.addEventListener("click", (e) => {
+        if (e.target === gameContainer && state.isRunning) {
+          state.clicks++;
+          // Reset combo on miss
+          state.combo = 1;
+          comboDisplay.textContent = `x${state.combo}`;
+        }
+      });
+
+      // Handle window resize
+      window.addEventListener("resize", () => {
+        if (state.isRunning) moveTarget();
+      });
+    </script>
+  </body>
+</html>
