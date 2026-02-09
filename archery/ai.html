@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Advanced Archery Game</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(to bottom, #87ceeb 0%, #98fb98 100%);
+      }
+      #left-half {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 20%;
+        height: 100%;
+        cursor: crosshair;
+        background: linear-gradient(to bottom, #5a9bd4 0%, #2d5a27 100%);
+        border-right: 3px solid #333;
+      }
+      #right-half {
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: 80%;
+        height: 100%;
+        cursor: default;
+      }
+      #ui-panel {
+        position: fixed;
+        top: 10px;
+        left: 10px;
+        background: rgba(0, 0, 0, 0.7);
+        color: white;
+        padding: 15px;
+        border-radius: 10px;
+        z-index: 100;
+        min-width: 180px;
+      }
+      #ui-panel div {
+        margin: 5px 0;
+      }
+      #combo {
+        color: #ffd700;
+        font-weight: bold;
+      }
+      #wind-indicator {
+        position: fixed;
+        top: 10px;
+        right: 10px;
+        background: rgba(0, 0, 0, 0.7);
+        color: white;
+        padding: 15px;
+        border-radius: 10px;
+        text-align: center;
+      }
+      #wind-arrow {
+        font-size: 24px;
+        transition: transform 0.5s;
+      }
+      #power-bar-container {
+        position: fixed;
+        bottom: 20px;
+        left: 10px;
+        width: 150px;
+        height: 20px;
+        background: #333;
+        border-radius: 10px;
+        overflow: hidden;
+        border: 2px solid #fff;
+      }
+      #power-bar {
+        width: 0%;
+        height: 100%;
+        background: linear-gradient(to right, #00ff00, #ffff00, #ff0000);
+        transition: width 0.05s;
+      }
+      .target {
+        position: absolute;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(
+          circle,
+          #fff 0%,
+          #fff 20%,
+          #ff0000 20%,
+          #ff0000 40%,
+          #fff 40%,
+          #fff 55%,
+          #ff0000 55%,
+          #ff0000 70%,
+          #fff 70%,
+          #fff 85%,
+          #ff0000 85%
+        );
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+      }
+      .target-points {
+        font-weight: bold;
+        color: #000;
+        text-shadow: 1px 1px 2px #fff;
+        font-size: 12px;
+      }
+      .arrow {
+        position: absolute;
+        height: 3px;
+        background: linear-gradient(to right, #8b4513, #d2691e);
+        transform-origin: left center;
+        border-radius: 2px;
+      }
+      .arrow::before {
+        content: "";
+        position: absolute;
+        right: -8px;
+        top: -4px;
+        border-left: 12px solid #333;
+        border-top: 5px solid transparent;
+        border-bottom: 5px solid transparent;
+      }
+      .arrow::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: -3px;
+        width: 15px;
+        height: 9px;
+        background: repeating-linear-gradient(
+          90deg,
+          #ff6b6b,
+          #ff6b6b 2px,
+          transparent 2px,
+          transparent 5px
+        );
+      }
+      .particle {
+        position: absolute;
+        pointer-events: none;
+        border-radius: 50%;
+      }
+      #menu {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(0, 0, 0, 0.9);
+        color: white;
+        padding: 40px;
+        border-radius: 20px;
+        text-align: center;
+        z-index: 200;
+      }
+      #menu h1 {
+        margin-bottom: 20px;
+        color: #ffd700;
+      }
+      #menu button {
+        display: block;
+        width: 200px;
+        margin: 10px auto;
+        padding: 15px;
+        font-size: 18px;
+        cursor: pointer;
+        border: none;
+        border-radius: 10px;
+        transition: transform 0.2s, background 0.2s;
+      }
+      #menu button:hover {
+        transform: scale(1.05);
+      }
+      .btn-easy {
+        background: #4caf50;
+        color: white;
+      }
+      .btn-medium {
+        background: #ff9800;
+        color: white;
+      }
+      .btn-hard {
+        background: #f44336;
+        color: white;
+      }
+      .btn-restart {
+        background: #2196f3;
+        color: white;
+      }
+      #game-over {
+        display: none;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(0, 0, 0, 0.95);
+        color: white;
+        padding: 40px;
+        border-radius: 20px;
+        text-align: center;
+        z-index: 200;
+      }
+      #game-over h1 {
+        color: #f44336;
+        margin-bottom: 20px;
+      }
+      #final-score {
+        font-size: 36px;
+        color: #ffd700;
+        margin: 20px 0;
+      }
+      .lives {
+        color: #ff6b6b;
+      }
+      #instructions {
+        position: fixed;
+        bottom: 60px;
+        left: 10px;
+        background: rgba(0, 0, 0, 0.5);
+        color: white;
+        padding: 10px;
+        border-radius: 5px;
+        font-size: 12px;
+      }
+      .hit-text {
+        position: absolute;
+        font-weight: bold;
+        font-size: 24px;
+        pointer-events: none;
+        animation: floatUp 1s ease-out forwards;
+      }
+      @keyframes floatUp {
+        0% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(-50px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="left-half"></div>
+    <div id="right-half"></div>
+
+    <div id="ui-panel">
+      <div>🏹 Score: <span id="score">0</span></div>
+      <div>🏆 High Score: <span id="high-score">0</span></div>
+      <div id="combo">🔥 Combo: x<span id="combo-count">1</span></div>
+      <div class="lives">❤️ Lives: <span id="lives">10</span></div>
+      <div>🎯 Hits: <span id="hits">0</span></div>
+      <div>📊 Accuracy: <span id="accuracy">0</span>%</div>
+    </div>
+
+    <div id="wind-indicator">
+      <div>💨 Wind</div>
+      <div id="wind-arrow">➡️</div>
+      <div id="wind-speed">0</div>
+    </div>
+
+    <div id="power-bar-container">
+      <div id="power-bar"></div>
+    </div>
+
+    <div id="instructions">
+      Hold & release to shoot<br />
+      Longer hold = more power
+    </div>
+
+    <div id="menu">
+      <h1>🏹 Advanced Archery 🎯</h1>
+      <p>Select Difficulty</p>
+      <br />
+      <button class="btn-easy" onclick="startGame('easy')">Easy</button>
+      <button class="btn-medium" onclick="startGame('medium')">Medium</button>
+      <button class="btn-hard" onclick="startGame('hard')">Hard</button>
+      <br /><br />
+      <small>High Score: <span id="menu-high-score">0</span></small>
+    </div>
+
+    <div id="game-over">
+      <h1>Game Over!</h1>
+      <div id="final-score">0</div>
+      <p>Accuracy: <span id="final-accuracy">0</span>%</p>
+      <p>Max Combo: <span id="max-combo">0</span></p>
+      <br />
+      <button class="btn-restart" onclick="showMenu()">Play Again</button>
+    </div>
+
+    <script>
+      // Game state
+      let gameState = {
+        score: 0,
+        lives: 10,
+        combo: 1,
+        maxCombo: 1,
+        hits: 0,
+        shots: 0,
+        highScore: parseInt(localStorage.getItem("archeryHighScore")) || 0,
+        difficulty: "medium",
+        isPlaying: false,
+        isPowerCharging: false,
+        power: 0,
+        wind: 0,
+        targets: [],
+        arrows: [],
+        gameLoop: null,
+        windLoop: null,
+      };
+
+      // Difficulty settings
+      const difficulties = {
+        easy: { lives: 15, targetCount: 2, baseSpeed: 1.5, windMax: 2 },
+        medium: { lives: 10, targetCount: 3, baseSpeed: 2.5, windMax: 4 },
+        hard: { lives: 5, targetCount: 5, baseSpeed: 4, windMax: 6 },
+      };
+
+      // DOM elements
+      const leftHalf = document.getElementById("left-half");
+      const scoreEl = document.getElementById("score");
+      const highScoreEl = document.getElementById("high-score");
+      const comboEl = document.getElementById("combo-count");
+      const livesEl = document.getElementById("lives");
+      const hitsEl = document.getElementById("hits");
+      const accuracyEl = document.getElementById("accuracy");
+      const powerBar = document.getElementById("power-bar");
+      const windArrow = document.getElementById("wind-arrow");
+      const windSpeed = document.getElementById("wind-speed");
+      const menu = document.getElementById("menu");
+      const gameOver = document.getElementById("game-over");
+
+      // Initialize
+      document.getElementById("menu-high-score").textContent =
+        gameState.highScore;
+      highScoreEl.textContent = gameState.highScore;
+
+      function startGame(difficulty) {
+        gameState.difficulty = difficulty;
+        const settings = difficulties[difficulty];
+
+        gameState.score = 0;
+        gameState.lives = settings.lives;
+        gameState.combo = 1;
+        gameState.maxCombo = 1;
+        gameState.hits = 0;
+        gameState.shots = 0;
+        gameState.isPlaying = true;
+        gameState.targets = [];
+        gameState.arrows = [];
+
+        updateUI();
+        menu.style.display = "none";
+        gameOver.style.display = "none";
+
+        // Clear existing targets
+        document.querySelectorAll(".target").forEach((t) => t.remove());
+
+        // Create targets
+        for (let i = 0; i < settings.targetCount; i++) {
+          createTarget(i);
+        }
+
+        // Start game loops
+        if (gameState.gameLoop) clearInterval(gameState.gameLoop);
+        if (gameState.windLoop) clearInterval(gameState.windLoop);
+
+        gameState.gameLoop = setInterval(updateTargets, 30);
+        gameState.windLoop = setInterval(updateWind, 3000);
+        updateWind();
+      }
+
+      function createTarget(index) {
+        const settings = difficulties[gameState.difficulty];
+        const sizes = [40, 60, 80];
+        const points = [30, 20, 10];
+        const sizeIndex = Math.floor(Math.random() * 3);
+
+        const target = document.createElement("div");
+        target.className = "target";
+        target.style.width = sizes[sizeIndex] + "px";
+        target.style.height = sizes[sizeIndex] + "px";
+        target.style.right = 100 + Math.random() * 200 + "px";
+
+        const minY = 50;
+        const maxY = window.innerHeight - 100;
+        const startY = minY + Math.random() * (maxY - minY);
+        target.style.top = startY + "px";
+
+        const pointsLabel = document.createElement("span");
+        pointsLabel.className = "target-points";
+        pointsLabel.textContent = points[sizeIndex];
+        target.appendChild(pointsLabel);
+
+        document.body.appendChild(target);
+
+        gameState.targets.push({
+          element: target,
+          y: startY,
+          dir: Math.random() > 0.5 ? 1 : -1,
+          speed: settings.baseSpeed + Math.random() * 2,
+          points: points[sizeIndex],
+          size: sizes[sizeIndex],
+        });
+      }
+
+      function updateTargets() {
+        if (!gameState.isPlaying) return;
+
+        const settings = difficulties[gameState.difficulty];
+
+        gameState.targets.forEach((target) => {
+          const speedMultiplier = 1 + gameState.score / 100;
+          target.y += target.dir * target.speed * speedMultiplier;
+
+          if (
+            target.y > window.innerHeight - target.size - 20 ||
+            target.y < 50
+          ) {
+            target.dir *= -1;
+          }
+
+          target.element.style.top = target.y + "px";
+        });
+      }
+
+      function updateWind() {
+        const settings = difficulties[gameState.difficulty];
+        gameState.wind = (Math.random() - 0.5) * settings.windMax * 2;
+
+        const rotation = gameState.wind * 15;
+        windArrow.style.transform = `rotate(${rotation}deg)`;
+        windSpeed.textContent = Math.abs(gameState.wind).toFixed(1);
+      }
+
+      function updateUI() {
+        scoreEl.textContent = gameState.score;
+        highScoreEl.textContent = gameState.highScore;
+        comboEl.textContent = gameState.combo;
+        livesEl.textContent = gameState.lives;
+        hitsEl.textContent = gameState.hits;
+
+        const accuracy =
+          gameState.shots > 0
+            ? Math.round((gameState.hits / gameState.shots) * 100)
+            : 0;
+        accuracyEl.textContent = accuracy;
+      }
+
+      // Power charging
+      let powerInterval;
+
+      leftHalf.addEventListener("mousedown", (e) => {
+        if (!gameState.isPlaying) return;
+
+        gameState.isPowerCharging = true;
+        gameState.power = 0;
+
+        powerInterval = setInterval(() => {
+          if (gameState.power < 100) {
+            gameState.power += 2;
+            powerBar.style.width = gameState.power + "%";
+          }
+        }, 20);
+      });
+
+      leftHalf.addEventListener("mouseup", (e) => {
+        if (!gameState.isPlaying || !gameState.isPowerCharging) return;
+
+        clearInterval(powerInterval);
+        gameState.isPowerCharging = false;
+
+        shootArrow(e.clientX, e.clientY, gameState.power);
+
+        gameState.power = 0;
+        powerBar.style.width = "0%";
+      });
+
+      leftHalf.addEventListener("mouseleave", () => {
+        if (gameState.isPowerCharging) {
+          clearInterval(powerInterval);
+          gameState.isPowerCharging = false;
+          gameState.power = 0;
+          powerBar.style.width = "0%";
+        }
+      });
+
+      function shootArrow(startX, startY, power) {
+        gameState.shots++;
+
+        const arrow = document.createElement("div");
+        arrow.className = "arrow";
+        arrow.style.width = 40 + power * 0.3 + "px";
+        arrow.style.left = startX + "px";
+        arrow.style.top = startY + "px";
+        document.body.appendChild(arrow);
+
+        let arrowX = startX;
+        let arrowY = startY;
+        const baseSpeed = 15 + (power / 100) * 30;
+        let hit = false;
+
+        const moveArrow = setInterval(() => {
+          if (!gameState.isPlaying) {
+            clearInterval(moveArrow);
+            arrow.remove();
+            return;
+          }
+
+          arrowX += baseSpeed;
+          arrowY += gameState.wind;
+
+          arrow.style.left = arrowX + "px";
+          arrow.style.top = arrowY + "px";
+
+          // Calculate angle based on wind
+          const angle = Math.atan2(gameState.wind, baseSpeed) * (180 / Math.PI);
+          arrow.style.transform = `rotate(${angle}deg)`;
+
+          // Check collision with all targets
+          for (let target of gameState.targets) {
+            const targetRect = target.element.getBoundingClientRect();
+            const arrowRect = arrow.getBoundingClientRect();
+
+            if (
+              arrowRect.right >= targetRect.left &&
+              arrowRect.left <= targetRect.right &&
+              arrowRect.top <= targetRect.bottom &&
+              arrowRect.bottom >= targetRect.top
+            ) {
+              hit = true;
+              const points = target.points * gameState.combo;
+              gameState.score += points;
+              gameState.hits++;
+              gameState.combo = Math.min(gameState.combo + 1, 10);
+              gameState.maxCombo = Math.max(
+                gameState.maxCombo,
+                gameState.combo
+              );
+
+              // Update high score
+              if (gameState.score > gameState.highScore) {
+                gameState.highScore = gameState.score;
+                localStorage.setItem("archeryHighScore", gameState.highScore);
+              }
+
+              // Visual effects
+              createParticles(
+                targetRect.left + targetRect.width / 2,
+                targetRect.top + targetRect.height / 2
+              );
+              showHitText(targetRect.left, targetRect.top, "+" + points);
+
+              // Move target to new position
+              const newY = 50 + Math.random() * (window.innerHeight - 150);
+              target.y = newY;
+              target.element.style.top = newY + "px";
+
+              updateUI();
+              clearInterval(moveArrow);
+              arrow.remove();
+              break;
+            }
+          }
+
+          // Remove if off screen
+          if (
+            arrowX > window.innerWidth + 100 ||
+            arrowY < -50 ||
+            arrowY > window.innerHeight + 50
+          ) {
+            if (!hit) {
+              gameState.combo = 1;
+              gameState.lives--;
+              updateUI();
+
+              if (gameState.lives <= 0) {
+                endGame();
+              }
+            }
+            clearInterval(moveArrow);
+            arrow.remove();
+          }
+        }, 16);
+      }
+
+      function createParticles(x, y) {
+        const colors = ["#FFD700", "#FF6B6B", "#4ECDC4", "#45B7D1", "#96CEB4"];
+
+        for (let i = 0; i < 15; i++) {
+          const particle = document.createElement("div");
+          particle.className = "particle";
+          particle.style.left = x + "px";
+          particle.style.top = y + "px";
+          particle.style.width = 5 + Math.random() * 10 + "px";
+          particle.style.height = particle.style.width;
+          particle.style.background =
+            colors[Math.floor(Math.random() * colors.length)];
+          document.body.appendChild(particle);
+
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 2 + Math.random() * 5;
+          const vx = Math.cos(angle) * speed;
+          const vy = Math.sin(angle) * speed;
+
+          let px = x,
+            py = y,
+            opacity = 1;
+
+          const moveParticle = setInterval(() => {
+            px += vx;
+            py += vy + 1; // gravity
+            opacity -= 0.02;
+
+            particle.style.left = px + "px";
+            particle.style.top = py + "px";
+            particle.style.opacity = opacity;
+
+            if (opacity <= 0) {
+              clearInterval(moveParticle);
+              particle.remove();
+            }
+          }, 16);
+        }
+      }
+
+      function showHitText(x, y, text) {
+        const hitText = document.createElement("div");
+        hitText.className = "hit-text";
+        hitText.textContent = text;
+        hitText.style.left = x + "px";
+        hitText.style.top = y + "px";
+        hitText.style.color = gameState.combo > 3 ? "#FFD700" : "#4CAF50";
+        document.body.appendChild(hitText);
+
+        setTimeout(() => hitText.remove(), 1000);
+      }
+
+      function endGame() {
+        gameState.isPlaying = false;
+        clearInterval(gameState.gameLoop);
+        clearInterval(gameState.windLoop);
+
+        document.getElementById("final-score").textContent = gameState.score;
+        document.getElementById("final-accuracy").textContent =
+          gameState.shots > 0
+            ? Math.round((gameState.hits / gameState.shots) * 100)
+            : 0;
+        document.getElementById("max-combo").textContent = gameState.maxCombo;
+
+        gameOver.style.display = "block";
+      }
+
+      function showMenu() {
+        gameState.isPlaying = false;
+        clearInterval(gameState.gameLoop);
+        clearInterval(gameState.windLoop);
+
+        document.querySelectorAll(".target").forEach((t) => t.remove());
+        document.querySelectorAll(".arrow").forEach((a) => a.remove());
+
+        gameOver.style.display = "none";
+        menu.style.display = "block";
+        document.getElementById("menu-high-score").textContent =
+          gameState.highScore;
+      }
+
+      // Keyboard shortcuts
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && gameState.isPlaying) {
+          showMenu();
+        }
+        if (e.key === "r" || e.key === "R") {
+          if (gameState.isPlaying) {
+            startGame(gameState.difficulty);
+          }
+        }
+      });
+    </script>
+  </body>
+</html>

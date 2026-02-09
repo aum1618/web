@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Archery Game</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+      }
+      #left-half {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 20%;
+        height: 100%;
+        cursor: url("./bow.png"), auto;
+        background-color: aqua;
+      }
+      #right-half {
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: 80%;
+        height: 100%;
+        cursor: default;
+      }
+      #score {
+        position: fixed;
+        top: 10px;
+        left: 10px;
+        font-size: 24px;
+      }
+      #target {
+        position: absolute;
+        right: 50px;
+        top: 200px;
+        width: 60px;
+        height: 60px;
+        background: red;
+        background-size: cover;
+        background-repeat: no-repeat;
+        background-position: center;
+        border-radius: 50%;
+        border: 5px solid yellow;
+        background-image: url(target.png);
+      }
+      .arrow {
+        position: absolute;
+        width: 60px;
+        height: 2px;
+        background: black;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="left-half"></div>
+    <div id="right-half"></div>
+    <div id="score">Score: 0</div>
+    <div id="target"></div>
+
+    <script>
+      let score = 0;
+      let target = document.getElementById("target");
+      let targetY = 200;
+      let targetDir = 1;
+      let baseSpeed = 2;
+
+      setInterval(() => {
+        let currentSpeed = baseSpeed + score * 0.5;
+        targetY += targetDir * currentSpeed;
+        if (targetY > window.innerHeight - 100 || targetY < 50) targetDir *= -1;
+        target.style.top = targetY + "px";
+      }, 30);
+
+      // Shoot arrow on click only on left half
+      document.getElementById("left-half").addEventListener("click", (e) => {
+        let arrow = document.createElement("div");
+        arrow.className = "arrow";
+        arrow.style.left = e.clientX + "px";
+        arrow.style.top = e.clientY + "px";
+        document.body.appendChild(arrow);
+
+        let arrowX = e.clientX;
+        let moveArrow = setInterval(() => {
+          arrowX += 45;
+          arrow.style.left = arrowX + "px";
+
+          // Check collision with target
+          let targetRect = target.getBoundingClientRect();
+          let arrowRect = arrow.getBoundingClientRect();
+
+          if (
+            arrowRect.right >= targetRect.left &&
+            arrowRect.left <= targetRect.right &&
+            arrowRect.top <= targetRect.bottom &&
+            arrowRect.bottom >= targetRect.top
+          ) {
+            score++;
+            document.getElementById("score").textContent = "Score: " + score;
+            clearInterval(moveArrow);
+            arrow.remove();
+          }
+
+          // Remove if off screen
+          if (arrowX > window.innerWidth + 100) {
+            clearInterval(moveArrow);
+            arrow.remove();
+          }
+        }, 20);
+      });
+    </script>
+  </body>
+</html>
