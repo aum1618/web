@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fire & Water Animation</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        background: #1a1a2e;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .scene {
+        position: relative;
+        width: 300px;
+        height: 400px;
+      }
+
+      /* Fire Container */
+      .fire {
+        position: absolute;
+        bottom: 50px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80px;
+        height: 120px;
+        transition: opacity 0.5s, transform 0.5s;
+      }
+
+      .flame {
+        position: absolute;
+        bottom: 0;
+        width: 60px;
+        height: 100px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: linear-gradient(to top, #ff6600, #ffcc00, transparent);
+        border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+        animation: flicker 0.3s infinite alternate;
+      }
+
+      .flame::before {
+        content: "";
+        position: absolute;
+        bottom: 5px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 40px;
+        height: 70px;
+        background: linear-gradient(to top, #ff3300, #ff9900, transparent);
+        border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+        animation: flicker 0.2s infinite alternate-reverse;
+      }
+
+      .flame::after {
+        content: "";
+        position: absolute;
+        bottom: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 20px;
+        height: 40px;
+        background: linear-gradient(to top, #ffff00, #ffffff, transparent);
+        border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+        animation: flicker 0.15s infinite alternate;
+      }
+
+      @keyframes flicker {
+        0% {
+          transform: translateX(-50%) scaleY(1) scaleX(1);
+        }
+        100% {
+          transform: translateX(-50%) scaleY(1.1) scaleX(0.9);
+        }
+      }
+
+      /* Glow effect */
+      .glow {
+        position: absolute;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 150px;
+        height: 150px;
+        background: radial-gradient(
+          circle,
+          rgba(255, 100, 0, 0.4) 0%,
+          transparent 70%
+        );
+        border-radius: 50%;
+        transition: opacity 0.5s;
+      }
+
+      /* Wood/Logs */
+      .logs {
+        position: absolute;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+
+      .log {
+        width: 100px;
+        height: 20px;
+        background: linear-gradient(to bottom, #8b4513, #5d2e0c);
+        border-radius: 10px;
+        margin: 5px;
+      }
+
+      .log:first-child {
+        transform: rotate(-15deg) translateX(-10px);
+      }
+
+      .log:last-child {
+        transform: rotate(15deg) translateX(10px);
+      }
+
+      /* Water */
+      .water-container {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 40px;
+        height: 0;
+        overflow: visible;
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+
+      .water-container.pouring {
+        opacity: 1;
+      }
+
+      .water-stream {
+        width: 30px;
+        height: 300px;
+        background: linear-gradient(
+          to bottom,
+          rgba(0, 150, 255, 0.8),
+          rgba(0, 100, 200, 0.6)
+        );
+        border-radius: 0 0 50% 50%;
+        animation: pour 0.5s ease-in forwards;
+        transform-origin: top;
+      }
+
+      @keyframes pour {
+        0% {
+          transform: scaleY(0);
+        }
+        100% {
+          transform: scaleY(1);
+        }
+      }
+
+      .water-drops {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 300px;
+      }
+
+      .drop {
+        position: absolute;
+        width: 8px;
+        height: 12px;
+        background: rgba(0, 150, 255, 0.7);
+        border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+        animation: fall 0.8s linear infinite;
+      }
+
+      @keyframes fall {
+        0% {
+          transform: translateY(0);
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(300px);
+          opacity: 0;
+        }
+      }
+
+      /* Smoke */
+      .smoke {
+        position: absolute;
+        bottom: 80px;
+        left: 50%;
+        transform: translateX(-50%);
+        opacity: 0;
+      }
+
+      .smoke-particle {
+        position: absolute;
+        width: 30px;
+        height: 30px;
+        background: rgba(150, 150, 150, 0.5);
+        border-radius: 50%;
+        animation: rise 2s ease-out infinite;
+      }
+
+      .smoke-particle:nth-child(2) {
+        left: 20px;
+        animation-delay: 0.3s;
+      }
+
+      .smoke-particle:nth-child(3) {
+        left: -20px;
+        animation-delay: 0.6s;
+      }
+
+      @keyframes rise {
+        0% {
+          transform: translateY(0) scale(1);
+          opacity: 0.5;
+        }
+        100% {
+          transform: translateY(-150px) scale(2);
+          opacity: 0;
+        }
+      }
+
+      /* Steam when water hits fire */
+      .steam {
+        position: absolute;
+        bottom: 100px;
+        left: 50%;
+        transform: translateX(-50%);
+        opacity: 0;
+      }
+
+      .steam.active {
+        opacity: 1;
+      }
+
+      .steam-particle {
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        background: rgba(255, 255, 255, 0.4);
+        border-radius: 50%;
+        animation: steam-rise 1s ease-out infinite;
+      }
+
+      .steam-particle:nth-child(2) {
+        left: 15px;
+        animation-delay: 0.2s;
+      }
+      .steam-particle:nth-child(3) {
+        left: -15px;
+        animation-delay: 0.4s;
+      }
+      .steam-particle:nth-child(4) {
+        left: 30px;
+        animation-delay: 0.1s;
+      }
+      .steam-particle:nth-child(5) {
+        left: -30px;
+        animation-delay: 0.3s;
+      }
+
+      @keyframes steam-rise {
+        0% {
+          transform: translateY(0) scale(1);
+          opacity: 0.6;
+        }
+        100% {
+          transform: translateY(-100px) scale(1.5);
+          opacity: 0;
+        }
+      }
+
+      /* Button */
+      .pour-btn {
+        padding: 15px 30px;
+        font-size: 18px;
+        background: #0077be;
+        color: white;
+        border: none;
+        border-radius: 25px;
+        cursor: pointer;
+        transition: background 0.3s, transform 0.2s;
+      }
+
+      .pour-btn:hover {
+        background: #005a8c;
+        transform: scale(1.05);
+      }
+
+      .pour-btn:disabled {
+        background: #666;
+        cursor: not-allowed;
+      }
+
+      .reset-btn {
+        padding: 10px 20px;
+        font-size: 14px;
+        background: #444;
+        color: white;
+        border: none;
+        border-radius: 20px;
+        cursor: pointer;
+        margin-top: 10px;
+      }
+
+      .reset-btn:hover {
+        background: #666;
+      }
+
+      /* Fire out state */
+      .fire.out {
+        opacity: 0;
+        transform: translateX(-50%) scale(0);
+      }
+
+      .glow.out {
+        opacity: 0;
+      }
+
+      .smoke.visible {
+        opacity: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="scene">
+      <div class="water-container">
+        <div class="water-stream"></div>
+      </div>
+
+      <div class="steam">
+        <div class="steam-particle"></div>
+        <div class="steam-particle"></div>
+        <div class="steam-particle"></div>
+        <div class="steam-particle"></div>
+        <div class="steam-particle"></div>
+      </div>
+
+      <div class="glow"></div>
+
+      <div class="fire">
+        <div class="flame"></div>
+      </div>
+
+      <div class="smoke">
+        <div class="smoke-particle"></div>
+        <div class="smoke-particle"></div>
+        <div class="smoke-particle"></div>
+      </div>
+
+      <div class="logs">
+        <div class="log"></div>
+        <div class="log"></div>
+      </div>
+    </div>
+
+    <button class="pour-btn">Pour Water 💧</button>
+    <button class="reset-btn">Reset 🔄</button>
+
+    <script>
+      $(document).ready(function () {
+        $(".pour-btn").click(function () {
+          const btn = $(this);
+          btn.prop("disabled", true);
+
+          // Start pouring water
+          $(".water-container").addClass("pouring");
+
+          // Show steam after a delay
+          setTimeout(function () {
+            $(".steam").addClass("active");
+          }, 500);
+
+          // Gradually reduce fire
+          setTimeout(function () {
+            $(".fire").css("opacity", "0.7");
+            $(".glow").css("opacity", "0.5");
+          }, 800);
+
+          setTimeout(function () {
+            $(".fire").css("opacity", "0.4");
+            $(".glow").css("opacity", "0.2");
+          }, 1200);
+
+          // Fire goes out
+          setTimeout(function () {
+            $(".fire").addClass("out");
+            $(".glow").addClass("out");
+            $(".water-container").removeClass("pouring");
+            $(".steam").removeClass("active");
+          }, 1800);
+
+          // Show smoke from extinguished fire
+          setTimeout(function () {
+            $(".smoke").addClass("visible");
+          }, 2000);
+
+          // Stop smoke after a while
+          setTimeout(function () {
+            $(".smoke").removeClass("visible");
+          }, 5000);
+        });
+
+        // Reset button
+        $(".reset-btn").click(function () {
+          $(".fire").removeClass("out").css("opacity", "1");
+          $(".glow").removeClass("out").css("opacity", "1");
+          $(".water-container").removeClass("pouring");
+          $(".steam").removeClass("active");
+          $(".smoke").removeClass("visible");
+          $(".pour-btn").prop("disabled", false);
+        });
+      });
+    </script>
+  </body>
+</html>
